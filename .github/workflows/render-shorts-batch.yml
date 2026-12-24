@@ -1,0 +1,64 @@
+name: Render Shorts batch
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'content/shorts-batch.json'
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install piper-tts pillow imageio-ffmpeg
+      - run: |
+          curl -fL --retry 3 -o voice.onnx https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/lessac/medium/en_US-lessac-medium.onnx
+          curl -fL --retry 3 -o voice.onnx.json https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/lessac/medium/en_US-lessac-medium.onnx.json
+      - run: |
+          python - <<'PY'
+          import json, subprocess, wave, re
+          from pathlib import Path
+          from PIL import Image, ImageDraw, ImageFont
+          import imageio_ffmpeg
+          ff=imageio_ffmpeg.get_ffmpeg_exe()
+          episodes=json.loads(Path('content/shorts-batch.json').read_text())
+          assert len(episodes)==5 and len({e['id'] for e in episodes})==5
+          out=Path('output'); out.mkdir(exist_ok=True)
+          font=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',62)
+          for e in episodes:
+              assert re.fullmatch(r'[a-z0-9-]+',e['id'])
+              assert len(e['scenes'])==5
+              work=out/e['id']; work.mkdir(exist_ok=True)
+              clips=[]
+              for i,s in enumerate(e['scenes']):
+                  wav=work/f'{i}.wav'; png=work/f'{i}.png'; mp4=work/f'{i}.mp4'
+                  subprocess.run(['python','-m','piper','-m','voice.onnx','-f',str(wav)],input=s['speech'],text=True,check=True)
+                  with wave.open(str(wav)) as w: duration=w.getnframes()/w.getframerate()
+                  im=Image.new('RGB',(720,1280),'#fff4df'); d=ImageDraw.Draw(im)
+                  d.rounded_rectangle((35,100,685,310),35,fill=e['color'])
+                  words=s['text'].split(); lines=[]; line=''
+                  for word in words:
+                      trial=(line+' '+word).strip()
+                      if d.textlength(trial,font=font)>590 and line: lines.append(line); line=word
+                      else: line=trial
+                  lines.append(line)
+                  for j,line in enumerate(lines): d.text((360,205+(j-(len(lines)-1)/2)*75),line,font=font,fill='white',anchor='mm')
+                  if s.get('symbol'):
+                      d.ellipse((185,450,535,800),fill=e['color'])
+                      d.text((360,625),s['symbol'],font=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',145),fill='white',anchor='mm')
+                  d.text((360,1080),'WIGGLEBERRY PALS',font=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',32),fill='#4a4050',anchor='mm')
+                  im.save(png)
+                  subprocess.run([ff,'-loglevel','error','-y','-loop','1','-i',str(png),'-i',str(wav),'-t',str(duration+0.6),'-vf','fps=25,format=yuv420p','-c:v','libx264','-c:a','aac','-af','apad','-shortest',str(mp4)],check=True)
+                  clips.append(mp4)
+              listing=work/'concat.txt'; listing.write_text(''.join("file '"+p.name+"'\n" for p in clips))
+              subprocess.run([ff,'-loglevel','error','-y','-f','concat','-safe','0','-i',str(listing),'-c','copy',str(out/(e['id']+'.mp4'))],check=True)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shorts-batch
+          path: output/*.mp4
+          if-no-files-found: error
