@@ -1,0 +1,37 @@
+{
+  "title": "Bibi Counts Little Stars",
+  "status": "outline-draft-review-required",
+  "language": "en",
+  "target_age": "2-5",
+  "target_duration_minutes": "4-6",
+  "chapters": [
+    {
+      "title": "Hello, little stars!",
+      "activity": "Meet Bibi and count one star."
+    },
+    {
+      "title": "Two stars",
+      "activity": "Count two stars slowly."
+    },
+    {
+      "title": "Three stars",
+      "activity": "Count three stars and clap three times."
+    },
+    {
+      "title": "Four stars",
+      "activity": "Find and count four stars."
+    },
+    {
+      "title": "Five stars",
+      "activity": "Count five stars and wave."
+    },
+    {
+      "title": "Count together",
+      "activity": "Repeat one through five with pauses."
+    },
+    {
+      "title": "Good night",
+      "activity": "Gentle recap and goodbye."
+    }
+  ]
+}
