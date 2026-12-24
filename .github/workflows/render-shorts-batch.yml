@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - 'content/shorts-batch.json'
+      - 'scripts/render_shorts_batch.py'
       - '.github/workflows/render-shorts-batch.yml'
 permissions:
   contents: read
@@ -16,69 +17,12 @@ jobs:
         with:
           python-version: '3.11'
       - run: pip install piper-tts pillow imageio-ffmpeg
-      - run: |
+      - name: Download free Piper voice
+        run: |
           curl -fL --retry 3 -o voice.onnx https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/lessac/medium/en_US-lessac-medium.onnx
           curl -fL --retry 3 -o voice.onnx.json https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/lessac/medium/en_US-lessac-medium.onnx.json
-      - run: |
-          python - <<'PY'
-          import json, subprocess, wave, re
-          from pathlib import Path
-          from PIL import Image, ImageDraw, ImageFont
-          import imageio_ffmpeg
-          ff=imageio_ffmpeg.get_ffmpeg_exe()
-          episodes=json.loads(Path('content/shorts-batch.json').read_text())
-          assert len(episodes)==5 and len({e['id'] for e in episodes})==5
-          out=Path('output'); out.mkdir(exist_ok=True)
-          font=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',62)
-          for e in episodes:
-              assert re.fullmatch(r'[a-z0-9-]+',e['id'])
-              assert len(e['scenes'])==5
-              work=out/e['id']; work.mkdir(exist_ok=True)
-              clips=[]
-              for i,s in enumerate(e['scenes']):
-                  wav=work/f'{i}.wav'; png=work/f'{i}.png'; mp4=work/f'{i}.mp4'
-                  subprocess.run(['python','-m','piper','-m','voice.onnx','-f',str(wav)],input=s['speech'],text=True,check=True)
-                  with wave.open(str(wav)) as w: duration=w.getnframes()/w.getframerate()
-                  im=Image.new('RGB',(720,1280),'#fff4df'); d=ImageDraw.Draw(im)
-                  d.rounded_rectangle((35,100,685,310),35,fill=e['color'])
-                  words=s['text'].split(); lines=[]; line=''
-                  for word in words:
-                      trial=(line+' '+word).strip()
-                      if d.textlength(trial,font=font)>590 and line: lines.append(line); line=word
-                      else: line=trial
-                  lines.append(line)
-                  for j,line in enumerate(lines): d.text((360,205+(j-(len(lines)-1)/2)*75),line,font=font,fill='white',anchor='mm')
-                  shape=s.get('shape','')
-                  color='#f4d52b' if e['id']=='short-003-yellow' else e['color']
-                  if shape=='apple':
-                      d.ellipse((220,500,500,790),fill=color); d.line((360,520,390,450),fill='#68442b',width=18); d.ellipse((380,450,480,500),fill='#439b50')
-                  elif shape=='ball':
-                      d.ellipse((210,480,510,780),fill=color); d.arc((235,505,485,755),20,160,fill='white',width=18)
-                  elif shape=='balloon':
-                      d.ellipse((230,450,490,750),fill=color); d.line((360,750,340,900),fill='#555555',width=5)
-                  elif shape=='sun':
-                      d.ellipse((240,510,480,750),fill=color)
-                      for x,y in [(360,420),(360,840),(150,630),(570,630),(210,480),(510,480),(210,780),(510,780)]: d.line((360+(x-360)*0.65,630+(y-630)*0.65,x,y),fill=color,width=22)
-                  elif shape=='banana':
-                      d.arc((190,400,530,820),20,160,fill=color,width=90)
-                  elif shape=='leaf':
-                      d.ellipse((210,480,510,760),fill=color); d.line((210,760,500,490),fill='#174e29',width=12)
-                  elif shape=='frog':
-                      d.ellipse((200,510,520,760),fill=color)
-                      for x in (260,460): d.ellipse((x-45,465,x+45,555),fill=color); d.ellipse((x-20,485,x+20,525),fill='white'); d.ellipse((x-9,495,x+9,515),fill='black')
-                      d.arc((270,580,450,700),10,170,fill='black',width=10)
-                  elif shape=='grape':
-                      for x,y in [(310,500),(410,500),(260,590),(360,590),(460,590),(310,680),(410,680),(360,770)]: d.ellipse((x-65,y-65,x+65,y+65),fill=color)
-                  elif shape=='flower':
-                      for x,y in [(360,490),(260,590),(460,590),(300,710),(420,710)]: d.ellipse((x-70,y-70,x+70,y+70),fill=color)
-                      d.ellipse((290,540,430,680),fill='#f4d52b'); d.line((360,710,360,900),fill='#287d48',width=18)
-                  d.text((360,1080),'WIGGLEBERRY PALS',font=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',32),fill='#4a4050',anchor='mm')
-                  im.save(png)
-                  subprocess.run([ff,'-loglevel','error','-y','-loop','1','-i',str(png),'-i',str(wav),'-t',str(duration+0.6),'-vf','fps=25,format=yuv420p','-c:v','libx264','-c:a','aac','-af','apad','-shortest',str(mp4)],check=True)
-                  clips.append(mp4)
-              listing=work/'concat.txt'; listing.write_text(''.join("file '"+p.name+"'\n" for p in clips))
-              subprocess.run([ff,'-loglevel','error','-y','-f','concat','-safe','0','-i',str(listing),'-c','copy',str(out/(e['id']+'.mp4'))],check=True)
-          PY
+      - name: Render character-led episodes
+        run: python scripts/render_shorts_batch.py
       - name: Validate five rendered videos
         run: |
           python - <<'PY'
@@ -93,7 +37,7 @@ jobs:
               log=result.stderr
               assert result.returncode==0,log
               assert '720x1280' in log and 'Audio:' in log,log
-              m=re.search(r'Duration: (\d+):(\d+):(\d+\.\d+)',log)
+              m=re.search(r'Duration: (\\d+):(\\d+):(\\d+\\.\\d+)',log)
               assert m,log
               duration=int(m[1])*3600+int(m[2])*60+float(m[3])
               assert 0<duration<=60,(p,duration)
