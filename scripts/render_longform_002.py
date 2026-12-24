@@ -102,7 +102,7 @@ def draw_bibi(d, x=1090, y=485, s=0.78):
     d.polygon([(int(x+9*s),int(y+34*s)),(int(x+35*s),int(y+19*s)),(int(x+35*s),int(y+49*s))],fill="#ffd65a",outline="#51416f")
     d.ellipse(b(-8,26,8,42),fill="#f2bd42",outline="#51416f",width=2)
 
-def draw_scene(i, title):
+def draw_scene(i, title, phase=0.0):
     im=scene(i,title); d=ImageDraw.Draw(im)
     kinds=["Snail","Butterfly","Bee","Frog","Duck"]
     if 1 <= i <= 5:
@@ -115,28 +115,31 @@ def draw_scene(i, title):
             x=start+j*gap
             # subtle shadow and individual character illustration
             d.ellipse((x-66,492,x+66,512),fill="#83bd6f")
-            animal(d,kind,x,365,1.22 if count>=4 else 1.35)
+            animal(d,kind,x,365+int(7*math.sin(phase*math.tau)),1.22 if count>=4 else 1.35)
             d.rounded_rectangle((x-35,445,x+35,492),radius=15,fill="#ffffff",outline="#d9e6cc",width=2)
             d.text((x,469),str(j+1),font=NUMBER,fill=INK,anchor="mm")
     elif i == 0:
         d.text((640,330),"A little counting adventure!",font=font(45,True),fill=INK,anchor="mm")
         d.text((640,405),"Ready? Let's explore the garden.",font=LABEL,fill="#52734e",anchor="mm")
-        animal(d,"Butterfly",470,500,0.8); animal(d,"Snail",800,500,0.8)
+        animal(d,"Butterfly",470,500+int(8*math.sin(phase*math.tau)),0.8); animal(d,"Snail",800,500+int(5*math.sin(phase*math.tau)),0.8)
     else:
         d.text((640,330),"Wonderful counting!",font=font(48,True),fill=INK,anchor="mm")
         d.text((640,405),"You counted five garden friends.",font=LABEL,fill="#52734e",anchor="mm")
-        animal(d,"Frog",470,500,0.8); animal(d,"Duck",800,500,0.8)
-    draw_bibi(d)
+        animal(d,"Frog",470,500+int(6*math.sin(phase*math.tau)),0.8); animal(d,"Duck",800,500+int(6*math.sin(phase*math.tau)),0.8)
+    draw_bibi(d, y=485+int(7*math.sin(phase*math.tau+1)))
     return im
 
 clips=[]
 for i, chapter in enumerate(chapters):
-    wav=OUT/f"chapter-{i}.wav"; png=OUT/f"chapter-{i}.png"; mp4=OUT/f"chapter-{i}.mp4"
+    wav=OUT/f"chapter-{i}.wav"; frames=OUT/f"chapter-{i}-frames"; mp4=OUT/f"chapter-{i}.mp4"
+    frames.mkdir(exist_ok=True)
     subprocess.run(["python","-m","piper","-m","voice.onnx","-f",str(wav)],input=chapter["narration"],text=True,check=True)
     with wave.open(str(wav)) as w: duration=w.getnframes()/w.getframerate()
-    draw_scene(i,chapter["title"]).save(png)
-    vf="zoompan=z='min(zoom+0.00035,1.045)':x='iw/2-iw/zoom/2':y='ih/2-ih/zoom/2':d=1:s=1280x720:fps=25,format=yuv420p"
-    subprocess.run([FF,"-loglevel","error","-y","-loop","1","-i",str(png),"-i",str(wav),"-t",str(duration+4),"-vf",vf,"-c:v","libx264","-preset","medium","-crf","20","-c:a","aac","-b:a","160k","-af","apad","-shortest",str(mp4)],check=True)
+    # Render gentle looping character bobs at 8 fps; encode at 25 fps for smooth playback.
+    frame_count=max(1,int((duration+4)*8))
+    for frame in range(frame_count):
+        draw_scene(i,chapter["title"],frame/8).save(frames/f"frame-{frame:05d}.png")
+    subprocess.run([FF,"-loglevel","error","-y","-framerate","8","-i",str(frames/"frame-%05d.png"),"-i",str(wav),"-t",str(duration+4),"-vf","fps=25,format=yuv420p","-c:v","libx264","-preset","medium","-crf","20","-c:a","aac","-b:a","160k","-af","apad","-shortest",str(mp4)],check=True)
     clips.append(mp4)
 listing=OUT/"concat.txt"
 listing.write_text("".join("file '"+p.name+"'\n" for p in clips))
