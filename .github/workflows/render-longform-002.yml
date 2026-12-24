@@ -1,4 +1,4 @@
-name: Render counting preview
+name: Render improved counting preview
 on:
   workflow_dispatch:
   push:
