@@ -14,12 +14,12 @@
       {
         "text": "A red apple!",
         "speech": "A red apple!",
-        "symbol": "A"
+        "shape": "apple"
       },
       {
         "text": "A red flower!",
         "speech": "A red flower!",
-        "symbol": "✿"
+        "shape": "flower"
       },
       {
         "text": "Great job!",
@@ -42,12 +42,12 @@
       {
         "text": "A blue ball!",
         "speech": "A blue ball!",
-        "symbol": "●"
+        "shape": "ball"
       },
       {
         "text": "A blue balloon!",
         "speech": "A blue balloon!",
-        "symbol": "●"
+        "shape": "balloon"
       },
       {
         "text": "Great job!",
@@ -70,12 +70,12 @@
       {
         "text": "A yellow sun!",
         "speech": "A yellow sun!",
-        "symbol": "☀"
+        "shape": "sun"
       },
       {
         "text": "A yellow banana!",
         "speech": "A yellow banana!",
-        "symbol": "☾"
+        "shape": "banana"
       },
       {
         "text": "Great job!",
@@ -98,12 +98,12 @@
       {
         "text": "A green leaf!",
         "speech": "A green leaf!",
-        "symbol": "✿"
+        "shape": "leaf"
       },
       {
         "text": "A green frog!",
         "speech": "A green frog!",
-        "symbol": "●"
+        "shape": "frog"
       },
       {
         "text": "Great job!",
@@ -126,12 +126,12 @@
       {
         "text": "A purple grape!",
         "speech": "A purple grape!",
-        "symbol": "●"
+        "shape": "grape"
       },
       {
         "text": "A purple flower!",
         "speech": "A purple flower!",
-        "symbol": "✿"
+        "shape": "flower"
       },
       {
         "text": "Great job!",
