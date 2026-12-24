@@ -110,9 +110,18 @@ def render_scene(e,s,index,total,work):
     if line: lines.append(line)
     for j,t in enumerate(lines):
         center(d,(360,105+j*54),t,font(43),"#3d3650")
+    # Give each beat a different composition: Bibi alternates sides and reacts to the featured object.
     if s.get("shape"):
         draw_object(d,s["shape"],s.get("object_color",e["color"]))
-    bunny(d,560,930,0.78)
+    bx = 560 if index % 2 == 0 else 160
+    by = 930 if index % 3 else 900
+    bunny(d,bx,by,0.78)
+    # Add playful, color-matched garden details that change from beat to beat.
+    for k in range(3):
+        sx = 90 + ((index * 113 + k * 197) % 540)
+        sy = 430 + ((index * 71 + k * 89) % 330)
+        r = 10 + ((index + k) % 3) * 4
+        d.ellipse((sx-r,sy-r,sx+r,sy+r),fill="#fff7c7",outline="#ffffff",width=3)
     center(d,(360,1208),"WIGGLEBERRY PALS",font(27),"#4a4050")
     im.save(png)
     # Gentle push-in across each scene; no abrupt cuts or static frame hold.
