@@ -39,16 +39,39 @@ def bunny(d, cx=555, cy=930, scale=1.0):
 
 def background(im, accent):
     d=ImageDraw.Draw(im)
-    d.rectangle((0,0,W,830),fill="#c9edff")
-    d.ellipse((-100,590,420,1030),fill="#b6e4a5")
-    d.ellipse((290,610,850,1080),fill="#a8dc9a")
-    d.rectangle((0,890,W,H),fill="#8ecb79")
-    # distant soft clouds and tiny flowers
-    for x,y in [(95,180),(560,230),(330,110)]:
-        d.ellipse((x-65,y-25,x+10,y+30),fill="#ffffff")
-        d.ellipse((x-20,y-55,x+55,y+30),fill="#ffffff")
-    for x,y,c in [(70,1080,"#f6c8df"),(180,1160,"#fff0a7"),(650,1110,"#e6d2ff")]:
-        d.ellipse((x-12,y-12,x+12,y+12),fill=c)
+    # Layered pastel sky, rolling hills and a winding garden path.
+    for y in range(0,850,10):
+        t=y/850
+        c=(int(201-18*t),int(237-12*t),int(255-4*t))
+        d.rectangle((0,y,W,y+10),fill=c)
+    d.ellipse((-150,590,430,1050),fill="#b9e7a8")
+    d.ellipse((260,570,900,1080),fill="#a5dc98")
+    d.rectangle((0,900,W,H),fill="#8bc978")
+    d.polygon([(270,1280),(390,1280),(500,900),(330,900)],fill="#c8ad83")
+    # Distant white fence adds depth to the garden setting.
+    d.line((0,800,W,800),fill="#fff7e8",width=10)
+    for x in range(20,W,82):
+        d.rectangle((x,755,x+12,850),fill="#fff7e8")
+        d.polygon([(x-4,755),(x+6,735),(x+16,755)],fill="#fff7e8")
+    # Puffy clouds and a warm sun.
+    d.ellipse((560,90,670,200),fill="#ffe58a")
+    for x,y in [(95,180),(330,120),(540,260)]:
+        d.ellipse((x-70,y-25,x+10,y+35),fill="#ffffff")
+        d.ellipse((x-35,y-60,x+55,y+40),fill="#ffffff")
+        d.ellipse((x+5,y-20,x+75,y+35),fill="#ffffff")
+    # Foreground flower beds and leafy bushes.
+    for x,y,c in [(55,1040,"#f6c8df"),(180,1150,"#fff0a7"),(660,1080,"#e6d2ff"),(610,1210,"#ffd1a8")]:
+        d.line((x,y+18,x-5,y+105),fill="#398a54",width=8)
+        for a in range(5):
+            import math
+            import math as _m
+            ang=a*2*_m.pi/5
+            px=x+int(20*_m.cos(ang)); py=y+int(20*_m.sin(ang))
+            d.ellipse((px-13,py-13,px+13,py+13),fill=c)
+        d.ellipse((x-10,y-10,x+10,y+10),fill="#ffd85c")
+    for x,y in [(35,940),(690,950),(260,1010),(500,1170)]:
+        d.ellipse((x-35,y-25,x+35,y+25),fill="#76bd70")
+        d.ellipse((x-20,y-35,x+20,y+20),fill="#8bd17e")
     d.rounded_rectangle((26,34,694,230),radius=38,fill="#fffaf0",outline=accent,width=8)
     return d
 
