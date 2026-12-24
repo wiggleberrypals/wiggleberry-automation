@@ -1,0 +1,138 @@
+import json, subprocess, wave, math, re
+from pathlib import Path
+from PIL import Image, ImageDraw, ImageFont
+import imageio_ffmpeg
+
+W,H=720,1280
+ROOT=Path(".")
+OUT=Path("output")
+FF=imageio_ffmpeg.get_ffmpeg_exe()
+FONT="/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
+REG="/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
+
+def font(size,bold=True):
+    return ImageFont.truetype(FONT if bold else REG,size)
+
+def center(draw,xy,text,f,fill,stroke_width=0,stroke_fill="#ffffff"):
+    draw.text(xy,text,font=f,fill=fill,anchor="mm",align="center",stroke_width=stroke_width,stroke_fill=stroke_fill)
+
+def bunny(d, cx=555, cy=930, scale=1.0):
+    # Bibi: soft lavender bunny with upright ears and yellow bow tie.
+    def box(v): return tuple(int(x*scale) for x in v)
+    d.ellipse((cx-72*scale,cy-175*scale,cx-18*scale,cy+5*scale),fill="#f5eaff",outline="#bca5d7",width=max(2,int(4*scale)))
+    d.ellipse((cx+18*scale,cy-175*scale,cx+72*scale,cy+5*scale),fill="#f5eaff",outline="#bca5d7",width=max(2,int(4*scale)))
+    d.ellipse((cx-55*scale,cy-155*scale,cx-30*scale,cy-15*scale),fill="#e8c9dc")
+    d.ellipse((cx+30*scale,cy-155*scale,cx+55*scale,cy-15*scale),fill="#e8c9dc")
+    d.ellipse((cx-105*scale,cy-75*scale,cx+105*scale,cy+145*scale),fill="#f8f1ff",outline="#bca5d7",width=max(2,int(4*scale)))
+    d.ellipse((cx-60*scale,cy-5*scale,cx-40*scale,cy+15*scale),fill="#d88da9")
+    d.ellipse((cx+40*scale,cy-5*scale,cx+60*scale,cy+15*scale),fill="#d88da9")
+    d.ellipse((cx-42*scale,cy-32*scale,cx-22*scale,cy-10*scale),fill="#473c59")
+    d.ellipse((cx+22*scale,cy-32*scale,cx+42*scale,cy-10*scale),fill="#473c59")
+    d.ellipse((cx-12*scale,cy-4*scale,cx+12*scale,cy+14*scale),fill="#d889a4")
+    d.arc((cx-28*scale,cy+4*scale,cx+28*scale,cy+45*scale),5,175,fill="#70516f",width=max(2,int(4*scale)))
+    # lavender overalls and yellow bow tie
+    d.rounded_rectangle((cx-62*scale,cy+70*scale,cx+62*scale,cy+180*scale),radius=int(22*scale),fill="#9a79c6",outline="#76569f",width=max(2,int(4*scale)))
+    d.ellipse((cx-13*scale,cy+95*scale,cx+13*scale,cy+121*scale),fill="#f6d65b")
+    d.polygon([(cx-10*scale,cy+58*scale),(cx-48*scale,cy+35*scale),(cx-45*scale,cy+78*scale)],fill="#f5cf49")
+    d.polygon([(cx+10*scale,cy+58*scale),(cx+48*scale,cy+35*scale),(cx+45*scale,cy+78*scale)],fill="#f5cf49")
+    d.ellipse((cx-10*scale,cy+48*scale,cx+10*scale,cy+68*scale),fill="#ffe37b")
+
+def background(im, accent):
+    d=ImageDraw.Draw(im)
+    d.rectangle((0,0,W,830),fill="#c9edff")
+    d.ellipse((-100,590,420,1030),fill="#b6e4a5")
+    d.ellipse((290,610,850,1080),fill="#a8dc9a")
+    d.rectangle((0,890,W,H),fill="#8ecb79")
+    # distant soft clouds and tiny flowers
+    for x,y in [(95,180),(560,230),(330,110)]:
+        d.ellipse((x-65,y-25,x+10,y+30),fill="#ffffff")
+        d.ellipse((x-20,y-55,x+55,y+30),fill="#ffffff")
+    for x,y,c in [(70,1080,"#f6c8df"),(180,1160,"#fff0a7"),(650,1110,"#e6d2ff")]:
+        d.ellipse((x-12,y-12,x+12,y+12),fill=c)
+    d.rounded_rectangle((26,34,694,230),radius=38,fill="#fffaf0",outline=accent,width=8)
+    return d
+
+def draw_object(d, shape, color):
+    cx,cy=360,670
+    if shape=="apple":
+        d.ellipse((cx-125,cy-130,cx+125,cy+135),fill=color,outline="#ffffff",width=8)
+        d.line((cx,cy-120,cx+18,cy-190),fill="#79543a",width=18)
+        d.ellipse((cx+10,cy-190,cx+100,cy-145),fill="#55a96a")
+    elif shape in ("ball","balloon"):
+        d.ellipse((cx-135,cy-135,cx+135,cy+135),fill=color,outline="#ffffff",width=8)
+        d.arc((cx-105,cy-100,cx+105,cy+110),210,330,fill="#ffffff",width=13)
+        if shape=="balloon":
+            d.polygon([(cx-18,cy+128),(cx+18,cy+128),(cx,cy+155)],fill=color)
+            d.line((cx,cy+155,cx-10,cy+290),fill="#6d6d6d",width=4)
+    elif shape=="sun":
+        for a in range(0,360,45):
+            x1=cx+int(150*math.cos(math.radians(a))); y1=cy+int(150*math.sin(math.radians(a)))
+            x2=cx+int(215*math.cos(math.radians(a))); y2=cy+int(215*math.sin(math.radians(a)))
+            d.line((x1,y1,x2,y2),fill=color,width=24)
+        d.ellipse((cx-140,cy-140,cx+140,cy+140),fill=color)
+    elif shape=="banana":
+        d.arc((cx-190,cy-180,cx+190,cy+210),205,335,fill=color,width=95)
+    elif shape=="leaf":
+        d.ellipse((cx-160,cy-105,cx+160,cy+105),fill=color,outline="#ffffff",width=7)
+        d.line((cx-145,cy+90,cx+145,cy-90),fill="#286b42",width=12)
+    elif shape=="frog":
+        d.ellipse((cx-155,cy-80,cx+155,cy+165),fill=color,outline="#ffffff",width=7)
+        for x in (cx-85,cx+85):
+            d.ellipse((x-48,cy-130,x+48,cy-35),fill=color,outline="#ffffff",width=5)
+            d.ellipse((x-18,cy-105,x+18,cy-65),fill="#ffffff")
+            d.ellipse((x-8,cy-98,x+8,cy-78),fill="#333333")
+        d.arc((cx-75,cy+15,cx+75,cy+105),5,175,fill="#28513a",width=9)
+    elif shape=="grape":
+        for x,y in [(cx,cy-100),(cx-80,cy-20),(cx+80,cy-20),(cx-120,cy+65),(cx,cy+65),(cx+120,cy+65),(cx,cy+155)]:
+            d.ellipse((x-65,y-65,x+65,y+65),fill=color,outline="#ffffff",width=5)
+        d.polygon([(cx-5,cy-170),(cx+65,cy-220),(cx+110,cy-170)],fill="#55a96a")
+    elif shape=="flower":
+        for a in range(0,360,72):
+            x=cx+int(90*math.cos(math.radians(a))); y=cy+int(90*math.sin(math.radians(a)))
+            d.ellipse((x-62,y-62,x+62,y+62),fill=color,outline="#ffffff",width=5)
+        d.ellipse((cx-55,cy-55,cx+55,cy+55),fill="#ffd85c")
+        d.line((cx,cy+140,cx,cy+310),fill="#34864e",width=18)
+    else:
+        d.ellipse((cx-120,cy-120,cx+120,cy+120),fill=color,outline="#ffffff",width=8)
+
+def render_scene(e,s,index,total,work):
+    wav=work/f"{index}.wav"; png=work/f"{index}.png"; mp4=work/f"{index}.mp4"
+    subprocess.run(["python","-m","piper","-m","voice.onnx","-f",str(wav)],input=s["speech"],text=True,check=True)
+    with wave.open(str(wav)) as w: duration=w.getnframes()/w.getframerate()
+    im=Image.new("RGB",(W,H),"#fff4df")
+    d=background(im,e["color"])
+    lines=[]; line=""
+    for word in s["text"].split():
+        trial=(line+" "+word).strip()
+        if d.textlength(trial,font=font(43))>590 and line:
+            lines.append(line); line=word
+        else: line=trial
+    if line: lines.append(line)
+    for j,t in enumerate(lines):
+        center(d,(360,105+j*54),t,font(43),"#3d3650")
+    if s.get("shape"):
+        draw_object(d,s["shape"],s.get("object_color",e["color"]))
+    bunny(d,560,930,0.78)
+    center(d,(360,1208),"WIGGLEBERRY PALS",font(27),"#4a4050")
+    im.save(png)
+    # Gentle push-in across each scene; no abrupt cuts or static frame hold.
+    vf="scale=780:1386,crop=720:1280,zoompan=z='min(zoom+0.0007,1.035)':d=1:s=720x1280:fps=25,format=yuv420p"
+    subprocess.run([FF,"-loglevel","error","-y","-loop","1","-i",str(png),"-i",str(wav),"-t",str(duration+0.7),"-vf",vf,"-r","25","-c:v","libx264","-preset","veryfast","-crf","22","-c:a","aac","-b:a","96k","-af","apad","-shortest",str(mp4)],check=True)
+    return mp4
+
+def main():
+    episodes=json.loads(Path("content/shorts-batch.json").read_text())
+    assert len(episodes)==5 and len({e["id"] for e in episodes})==5
+    OUT.mkdir(exist_ok=True)
+    for e in episodes:
+        assert re.fullmatch(r"[a-z0-9-]+",e["id"])
+        assert len(e["scenes"])>=5
+        work=OUT/e["id"]; work.mkdir(exist_ok=True)
+        clips=[render_scene(e,s,i,len(e["scenes"]),work) for i,s in enumerate(e["scenes"])]
+        listing=work/"concat.txt"
+        listing.write_text("".join("file '"+p.name+"'\n" for p in clips))
+        subprocess.run([FF,"-loglevel","error","-y","-f","concat","-safe","0","-i",str(listing),"-c","copy",str(OUT/(e["id"]+".mp4"))],check=True)
+    print("Rendered five character-led color Shorts.")
+
+if __name__=="__main__":
+    main()
