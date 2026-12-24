@@ -51,7 +51,7 @@ for i,c in enumerate(chapters):
         d.text((640,350),'Count 1 to 5',font=font,fill='#364b32',anchor='mm')
     d.text((640,650),'WIGGLEBERRY PALS',font=small,fill='#364b32',anchor='mm')
     im.save(png)
-    subprocess.run([ff,'-loglevel','error','-y','-loop','1','-i',str(png),'-i',str(wav),'-t',str(duration/0.75+14),'-vf',"zoompan=z='1.04+0.025*sin(on/45)':x='iw/2-iw/zoom/2':y='ih/2-ih/zoom/2':d=1:s=1280x720:fps=25,format=yuv420p",'-c:v','libx264','-c:a','aac','-af','atempo=0.75,apad','-shortest',str(mp4)],check=True)
+    subprocess.run([ff,'-loglevel','error','-y','-loop','1','-i',str(png),'-i',str(wav),'-t',str(duration+8),'-vf',"zoompan=z='1.04+0.025*sin(on/45)':x='iw/2-iw/zoom/2':y='ih/2-ih/zoom/2':d=1:s=1280x720:fps=25,format=yuv420p",'-c:v','libx264','-c:a','aac','-af','apad','-shortest',str(mp4)],check=True)
     clips.append(mp4)
 listing=out/'concat.txt'
 listing.write_text(''.join("file '"+p.name+"'\n" for p in clips))
