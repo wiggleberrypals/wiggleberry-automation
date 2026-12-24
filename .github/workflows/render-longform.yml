@@ -29,7 +29,7 @@ jobs:
           r=subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(),'-i',p,'-f','null','-'],capture_output=True,text=True)
           assert r.returncode==0,r.stderr
           assert '1280x720' in r.stderr and 'Audio:' in r.stderr,r.stderr
-          m=re.search(r'Duration: (\\d+):(\\d+):(\\d+\\.\\d+)',r.stderr)
+          m=re.search(r'Duration: (\d+):(\d+):(\d+\.\d+)',r.stderr)
           assert m,r.stderr
           duration=int(m[1])*3600+int(m[2])*60+float(m[3])
           assert 240<=duration<=360,duration
