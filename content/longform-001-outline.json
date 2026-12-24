@@ -1,0 +1,51 @@
+{
+  "id": "long-001-color-garden",
+  "title": "Bibi’s Color Garden Adventure",
+  "language": "en",
+  "format": "16:9",
+  "target_minutes": "4-6",
+  "status": "outline-not-ready-for-publication",
+  "chapters": [
+    {
+      "title": "Welcome to the garden",
+      "goal": "Introduce Bibi and invite children to explore",
+      "target_seconds": 35
+    },
+    {
+      "title": "The missing red flower",
+      "goal": "Find and count red flowers",
+      "target_seconds": 50
+    },
+    {
+      "title": "The blue pond",
+      "goal": "Find blue objects and distinguish them from red",
+      "target_seconds": 50
+    },
+    {
+      "title": "Yellow sunshine",
+      "goal": "Identify yellow objects and count three bees",
+      "target_seconds": 50
+    },
+    {
+      "title": "Green leaves",
+      "goal": "Compare big and small green leaves",
+      "target_seconds": 50
+    },
+    {
+      "title": "Purple butterfly",
+      "goal": "Identify the butterfly and review colors",
+      "target_seconds": 50
+    },
+    {
+      "title": "Color garden celebration",
+      "goal": "Recall all five colors and say goodbye",
+      "target_seconds": 35
+    }
+  ],
+  "production_notes": [
+    "Use original illustrations and distinct scene composition.",
+    "Leave response pauses for preschool viewers.",
+    "Do not repeat identical Shorts as a compilation.",
+    "Review narration, pacing and child suitability before publication."
+  ]
+}
