@@ -1,6 +1,9 @@
 name: Render red short
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - 'content/short-001.txt'
 permissions:
   contents: read
 jobs:
