@@ -11,7 +11,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - run: pip install piper-tts pillow
+      - run: pip install piper-tts pillow imageio-ffmpeg
       - run: |
           curl -fL --retry 3 -o voice.onnx https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/lessac/medium/en_US-lessac-medium.onnx
           curl -fL --retry 3 -o voice.onnx.json https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/lessac/medium/en_US-lessac-medium.onnx.json
@@ -35,8 +35,10 @@ jobs:
               im.save(f'scene{i}.png')
           open('scenes.txt','w').write(''.join(f"file scene{i}.png\nduration {duration/5+0.3}\n" for i in range(5))+"file scene4.png\n")
           PY
-          ffmpeg -y -f concat -safe 0 -i scenes.txt -i narration.wav -vf "fps=25,format=yuv420p" -c:v libx264 -c:a aac -shortest -movflags +faststart short-001.mp4
-          ffprobe -v error -show_entries format=duration -of default=nw=1 short-001.mp4
+          FFMPEG=$(python -c 'import imageio_ffmpeg; print(imageio_ffmpeg.get_ffmpeg_exe())')
+          "$FFMPEG" -y -f concat -safe 0 -i scenes.txt -i narration.wav -vf "fps=25,format=yuv420p" -c:v libx264 -c:a aac -shortest -movflags +faststart short-001.mp4
+          test -s short-001.mp4
+          "$FFMPEG" -i short-001.mp4 2>&1 | grep -E 'Duration|Video:'
       - uses: actions/upload-artifact@v4
         with:
           name: red-short-mp4
