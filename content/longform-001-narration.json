@@ -1,0 +1,36 @@
+{
+  "id": "long-001-color-garden",
+  "title": "Bibi’s Color Garden Adventure",
+  "language": "en",
+  "status": "narration-draft-review-required",
+  "chapters": [
+    {
+      "title": "Welcome to the garden",
+      "narration": "Hello, little explorers! I’m Bibi. Welcome to our colorful garden. Today we are going to find five beautiful colors. Can you wave hello? Great job! Let’s look around together. I wonder what we will find. Are you ready? Let’s go!"
+    },
+    {
+      "title": "The missing red flower",
+      "narration": "Oh! I can see something red. Can you see it too? It’s a little red flower. Let’s look for another one. There it is! One red flower, two red flowers. Now can you find the third red flower? Look carefully. Yes! Three red flowers. Red like a juicy apple. Can you say red? Wonderful!"
+    },
+    {
+      "title": "The blue pond",
+      "narration": "Now let’s hop over to the pond. What color is the water? Blue! Can you point to something blue? I see a blue fish. And a blue pebble. The sky is blue too. Can you stretch your arms up to the blue sky? That was fun! Red flowers and a blue pond. They are different colors."
+    },
+    {
+      "title": "Yellow sunshine",
+      "narration": "Look up! The sun is shining. What color is the sun? Yellow! I can see a yellow duck too. Here come three little bees. Let’s count together. One, two, three! Three bees buzzing around the yellow flowers. Can you wiggle like a bee? Buzz, buzz! Yellow is bright and cheerful."
+    },
+    {
+      "title": "Green leaves",
+      "narration": "Let’s walk under the trees. What color are the leaves? Green! I can see a big green leaf. And here is a small green leaf. Can you make yourself big? Now make yourself small. Look at all the green grass around us. Can you point to something green? Great looking!"
+    },
+    {
+      "title": "Purple butterfly",
+      "narration": "Oh, look! A butterfly is fluttering by. What color are its wings? Purple! Can you flap your arms like a butterfly? Up and down, up and down. The butterfly visits a purple flower. Can you say purple? Now let’s remember our colors. Red, blue, yellow, green, and purple. You found them all!"
+    },
+    {
+      "title": "Color garden celebration",
+      "narration": "We did it! Let’s say the colors one more time. Red, blue, yellow, green, purple! Which color do you like today? You can tell someone at home. Thank you for exploring the garden with me. Give yourself a big clap! Bye-bye, little explorers. See you next time!"
+    }
+  ]
+}
