@@ -1,4 +1,4 @@
-name: Render improved counting preview
+name: Render Bibi mascot counting preview
 on:
   workflow_dispatch:
   push:
