@@ -83,6 +83,25 @@ def animal(d, kind, x, y, s=1.0):
         d.ellipse(box(17,-42,24,-35),fill=INK)
         d.arc(box(-25,-2,20,30),190,340,fill="#d99d35",width=3)
 
+def draw_bibi(d, x=1090, y=485, s=0.78):
+    # Bibi: a consistent lavender bunny mascot with a yellow bow tie.
+    def b(a,bb,c,e): return (int(x+a*s),int(y+bb*s),int(x+c*s),int(y+e*s))
+    d.ellipse(b(-42,-112,-8,-28),fill="#a98be8",outline="#51416f",width=4)
+    d.ellipse(b(8,-112,42,-28),fill="#a98be8",outline="#51416f",width=4)
+    d.ellipse(b(-33,-99,-17,-43),fill="#f4b5cf")
+    d.ellipse(b(17,-99,33,-43),fill="#f4b5cf")
+    d.ellipse(b(-50,-20,50,78),fill="#b99bea",outline="#51416f",width=4)
+    d.ellipse(b(-57,-72,57,34),fill="#c8aff4",outline="#51416f",width=4)
+    d.ellipse(b(-40,-12,-19,7),fill="#f3a9c4")
+    d.ellipse(b(19,-12,40,7),fill="#f3a9c4")
+    d.ellipse(b(-27,-42,-15,-28),fill="#342b46")
+    d.ellipse(b(15,-42,27,-28),fill="#342b46")
+    d.ellipse(b(-5,-22,5,-12),fill="#e88eae")
+    d.arc(b(-17,-23,17,8),5,175,fill="#51416f",width=3)
+    d.polygon([(int(x-9*s),int(y+34*s)),(int(x-35*s),int(y+19*s)),(int(x-35*s),int(y+49*s))],fill="#ffd65a",outline="#51416f")
+    d.polygon([(int(x+9*s),int(y+34*s)),(int(x+35*s),int(y+19*s)),(int(x+35*s),int(y+49*s))],fill="#ffd65a",outline="#51416f")
+    d.ellipse(b(-8,26,8,42),fill="#f2bd42",outline="#51416f",width=2)
+
 def draw_scene(i, title):
     im=scene(i,title); d=ImageDraw.Draw(im)
     kinds=["Snail","Butterfly","Bee","Frog","Duck"]
@@ -96,7 +115,7 @@ def draw_scene(i, title):
             x=start+j*gap
             # subtle shadow and individual character illustration
             d.ellipse((x-66,492,x+66,512),fill="#83bd6f")
-            animal(d,kind,x,365,0.95 if count>=4 else 1.05)
+            animal(d,kind,x,365,1.22 if count>=4 else 1.35)
             d.rounded_rectangle((x-35,445,x+35,492),radius=15,fill="#ffffff",outline="#d9e6cc",width=2)
             d.text((x,469),str(j+1),font=NUMBER,fill=INK,anchor="mm")
     elif i == 0:
@@ -107,6 +126,7 @@ def draw_scene(i, title):
         d.text((640,330),"Wonderful counting!",font=font(48,True),fill=INK,anchor="mm")
         d.text((640,405),"You counted five garden friends.",font=LABEL,fill="#52734e",anchor="mm")
         animal(d,"Frog",470,500,0.8); animal(d,"Duck",800,500,0.8)
+    draw_bibi(d)
     return im
 
 clips=[]
