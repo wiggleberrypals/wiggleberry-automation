@@ -1,37 +1,37 @@
 {
-  "title": "Bibi Counts Little Stars",
+  "title": "Bibi Counts Garden Friends",
   "status": "outline-draft-review-required",
   "language": "en",
   "target_age": "2-5",
   "target_duration_minutes": "4-6",
   "chapters": [
     {
-      "title": "Hello, little stars!",
-      "activity": "Meet Bibi and count one star."
+      "title": "Hello little counters",
+      "activity": "Meet Bibi and practice counting."
     },
     {
-      "title": "Two stars",
-      "activity": "Count two stars slowly."
+      "title": "One little snail",
+      "activity": "Count one snail."
     },
     {
-      "title": "Three stars",
-      "activity": "Count three stars and clap three times."
+      "title": "Two butterflies",
+      "activity": "Count and flap twice."
     },
     {
-      "title": "Four stars",
-      "activity": "Find and count four stars."
+      "title": "Three busy bees",
+      "activity": "Count and clap three times."
     },
     {
-      "title": "Five stars",
-      "activity": "Count five stars and wave."
+      "title": "Four happy frogs",
+      "activity": "Count four frogs."
     },
     {
-      "title": "Count together",
-      "activity": "Repeat one through five with pauses."
+      "title": "Five little ducks",
+      "activity": "Count five ducks."
     },
     {
-      "title": "Good night",
-      "activity": "Gentle recap and goodbye."
+      "title": "Count with Bibi",
+      "activity": "Review numbers one through five."
     }
   ]
 }
