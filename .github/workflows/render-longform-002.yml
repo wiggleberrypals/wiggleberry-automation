@@ -3,6 +3,8 @@ on:
   workflow_dispatch:
   push:
     paths:
+      - 'scripts/render_longform_002.py'
+      - 'content/longform-002-narration.json'
       - '.github/workflows/render-longform-002.yml'
 permissions:
   contents: read
