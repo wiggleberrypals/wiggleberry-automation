@@ -135,6 +135,9 @@ def render_scene(e,s,index,total,work):
         center(d,(360,105+j*54),t,font(43),"#3d3650")
     # Give each beat a different composition: Bibi alternates sides and reacts to the featured object.
     if s.get("shape"):
+        # Soft halo and layered shadow give the featured object clearer separation.
+        d.ellipse((175,455,545,835),fill="#fff9e8",outline="#ffffff",width=8)
+        d.ellipse((215,755,505,805),fill="#78a96f")
         draw_object(d,s["shape"],s.get("object_color",e["color"]))
     bx = 560 if index % 2 == 0 else 160
     by = 930 if index % 3 else 900
@@ -145,10 +148,16 @@ def render_scene(e,s,index,total,work):
         sy = 430 + ((index * 71 + k * 89) % 330)
         r = 10 + ((index + k) % 3) * 4
         d.ellipse((sx-r,sy-r,sx+r,sy+r),fill="#fff7c7",outline="#ffffff",width=3)
+    # A clear, child-friendly learning prompt anchors each scene.
+    d.rounded_rectangle((85,850,635,915),radius=28,fill="#fffaf0",outline=e["color"],width=5)
+    prompt = s.get("prompt") or ("Can you say it?" if index % 2 == 0 else "Look, learn, and say it!")
+    center(d,(360,883),prompt,font(28),"#4a4050")
+    # Consistent branded footer and safe-area framing.
+    d.rounded_rectangle((18,18,702,1262),radius=30,outline="#fffaf0",width=5)
     center(d,(360,1208),"WIGGLEBERRY PALS",font(27),"#4a4050")
     im.save(png)
     # Gentle push-in across each scene; no abrupt cuts or static frame hold.
-    vf="scale=780:1386,crop=720:1280,zoompan=z='min(zoom+0.0007,1.035)':d=1:s=720x1280:fps=25,format=yuv420p"
+    vf="scale=780:1386,crop=720:1280,zoompan=z='min(zoom+0.00055,1.04)':x='iw/2-(iw/zoom/2)+sin(on/19)*13':y='ih/2-(ih/zoom/2)+cos(on/23)*9':d=1:s=720x1280:fps=25,format=yuv420p"
     subprocess.run([FF,"-loglevel","error","-y","-loop","1","-i",str(png),"-i",str(wav),"-t",str(duration+0.7),"-vf",vf,"-r","25","-c:v","libx264","-preset","veryfast","-crf","22","-c:a","aac","-b:a","96k","-af","apad","-shortest",str(mp4)],check=True)
     return mp4
 
