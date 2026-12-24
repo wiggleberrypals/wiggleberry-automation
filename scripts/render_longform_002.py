@@ -26,7 +26,26 @@ for i,c in enumerate(chapters):
         for j in range(count):
             x = int((j+1)*1280/(count+1))
             d.ellipse((x-65,300,x+65,430),fill=colors[i],outline='#364b32',width=4)
-            d.text((x,365),str(j+1),font=font,fill='white',anchor='mm')
+            # Simple animal silhouettes, not final character artwork.
+            if name == 'Snail':
+                d.arc((x-40,320,x+40,400),0,330,fill='white',width=7)
+                d.line((x-35,400,x+50,400),fill='white',width=7)
+            elif name == 'Butterfly':
+                for dx in (-35,35):
+                    d.ellipse((x+dx-30,320,x+dx+30,395),fill='white')
+                d.line((x,320,x,410),fill='#364b32',width=8)
+            elif name == 'Bee':
+                d.ellipse((x-35,325,x+35,405),fill='#ffd54a')
+                for dx in (-15,15):
+                    d.line((x+dx,330,x+dx,400),fill='#364b32',width=6)
+            elif name == 'Frog':
+                d.ellipse((x-35,330,x+35,400),fill='#9bd36b')
+                for dx in (-20,20):
+                    d.ellipse((x+dx-8,320,x+dx+8,345),fill='white')
+            else:
+                d.ellipse((x-35,335,x+35,400),fill='#ffd54a')
+                d.polygon((x+30,350,x+55,365,x+30,380),fill='#e58a32')
+            d.text((x,280),str(j+1),font=small,fill='#364b32',anchor='mm')
             d.text((x,470),name,font=small,fill='#364b32',anchor='mm')
     else:
         d.text((640,350),'Count 1 to 5',font=font,fill='#364b32',anchor='mm')
