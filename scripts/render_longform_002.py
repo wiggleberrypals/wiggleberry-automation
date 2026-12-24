@@ -55,4 +55,4 @@ for i,c in enumerate(chapters):
     clips.append(mp4)
 listing=out/'concat.txt'
 listing.write_text(''.join("file '"+p.name+"'\n" for p in clips))
-subprocess.run([ff,'-loglevel','error','-y','-f','concat','-safe','0','-i',str(listing),'-c','copy',str(out/'color-garden.mp4')],check=True)
+subprocess.run([ff,'-loglevel','error','-y','-f','concat','-safe','0','-i',str(listing),'-c','copy',str(out/'garden-counting.mp4')],check=True)
