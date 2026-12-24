@@ -24,6 +24,10 @@
       {
         "text": "Great job!",
         "speech": "Great job! You found red!"
+      },
+      {
+        "text": "Can you say red?",
+        "speech": "Let’s say the color together. Red! Can you find it again? Great looking, little explorer!"
       }
     ]
   },
@@ -52,6 +56,10 @@
       {
         "text": "Great job!",
         "speech": "Great job! You found blue!"
+      },
+      {
+        "text": "Can you say blue?",
+        "speech": "Let’s say the color together. Blue! Can you find it again? Great looking, little explorer!"
       }
     ]
   },
@@ -80,6 +88,10 @@
       {
         "text": "Great job!",
         "speech": "Great job! You found yellow!"
+      },
+      {
+        "text": "Can you say yellow?",
+        "speech": "Let’s say the color together. Yellow! Can you find it again? Great looking, little explorer!"
       }
     ]
   },
@@ -108,6 +120,10 @@
       {
         "text": "Great job!",
         "speech": "Great job! You found green!"
+      },
+      {
+        "text": "Can you say green?",
+        "speech": "Let’s say the color together. Green! Can you find it again? Great looking, little explorer!"
       }
     ]
   },
@@ -136,6 +152,10 @@
       {
         "text": "Great job!",
         "speech": "Great job! You found purple!"
+      },
+      {
+        "text": "Can you say purple?",
+        "speech": "Let’s say the color together. Purple! Can you find it again? Great looking, little explorer!"
       }
     ]
   }
