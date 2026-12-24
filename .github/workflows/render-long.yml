@@ -1,0 +1,29 @@
+name: Render long-form color garden
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'scripts/render_long.py'
+      - '.github/workflows/render-long.yml'
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install piper-tts pillow imageio-ffmpeg
+      - run: |
+          curl -fL --retry 3 -o voice.onnx https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/lessac/medium/en_US-lessac-medium.onnx
+          curl -fL --retry 3 -o voice.onnx.json https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/lessac/medium/en_US-lessac-medium.onnx.json
+      - run: python scripts/render_long.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: long-form-draft
+          path: |
+            output/*.mp4
+            output/long-quality.json
+          if-no-files-found: error
