@@ -26,7 +26,7 @@ for i,c in enumerate(chapters):
         d.ellipse((x-30,390,x+30,450),fill='#ffd54a')
     d.text((640,650),'WIGGLEBERRY PALS',font=small,fill='#364b32',anchor='mm')
     im.save(png)
-    subprocess.run([ff,'-loglevel','error','-y','-loop','1','-i',str(png),'-i',str(wav),'-t',str(duration+3),'-vf','fps=25,format=yuv420p','-c:v','libx264','-c:a','aac','-af','apad','-shortest',str(mp4)],check=True)
+    subprocess.run([ff,'-loglevel','error','-y','-loop','1','-i',str(png),'-i',str(wav),'-t',str(duration/0.6+5),'-vf','fps=25,format=yuv420p','-c:v','libx264','-c:a','aac','-af','atempo=0.6,apad','-shortest',str(mp4)],check=True)
     clips.append(mp4)
 listing=out/'concat.txt'
 listing.write_text(''.join("file '"+p.name+"'\n" for p in clips))
