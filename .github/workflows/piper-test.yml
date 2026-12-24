@@ -1,0 +1,39 @@
+name: Wiggleberry Piper voice test
+on:
+  push:
+    paths:
+      - '.github/workflows/piper-test.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  voice-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install Piper
+        run: python -m pip install piper-tts
+      - name: Download voice model
+        run: |
+          curl -fL --retry 3 -o voice.onnx https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/lessac/medium/en_US-lessac-medium.onnx
+          curl -fL --retry 3 -o voice.onnx.json https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/lessac/medium/en_US-lessac-medium.onnx.json
+      - name: Generate Bibi voice sample
+        run: |
+          echo "Hello, little friends! Welcome to Wiggleberry Pals. Can you find something red? Let's explore the colorful garden together!" | python -m piper -m voice.onnx -f bibi.wav
+      - name: Verify audio
+        run: |
+          python - <<'PY'
+          import wave
+          with wave.open('bibi.wav') as w:
+              duration = w.getnframes() / w.getframerate()
+              print(f'Audio duration: {duration:.2f}s')
+              assert duration > 2
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bibi-piper-voice
+          path: bibi.wav
+          if-no-files-found: error
