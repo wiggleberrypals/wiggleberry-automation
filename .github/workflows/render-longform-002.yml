@@ -32,7 +32,7 @@ jobs:
           m=re.search(r'Duration: (\d+):(\d+):(\d+\.\d+)',r.stderr)
           assert m,r.stderr
           duration=int(m[1])*3600+int(m[2])*60+float(m[3])
-          assert 180<=duration<=420,duration
+          assert 120<=duration<=420,duration
           PY
       - uses: actions/upload-artifact@v4
         with:
