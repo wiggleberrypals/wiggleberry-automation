@@ -5,7 +5,7 @@ import imageio_ffmpeg
 ff=imageio_ffmpeg.get_ffmpeg_exe()
 chapters=json.loads(Path('content/longform-002-narration.json').read_text())['chapters']
 assert len(chapters)==7
-out=Path('output'); out.mkdir(exist_ok=True)
+out=Path(__file__).resolve().parent.parent / 'output'; out.mkdir(exist_ok=True)
 font=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',48)
 small=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf',34)
 colors=['#c83d50','#2878bc','#d5a800','#27864c','#8550ad','#b45e9b','#317c80']
