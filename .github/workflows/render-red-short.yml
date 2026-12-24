@@ -1,0 +1,44 @@
+name: Render red short
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install piper-tts pillow
+      - run: |
+          curl -fL --retry 3 -o voice.onnx https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/lessac/medium/en_US-lessac-medium.onnx
+          curl -fL --retry 3 -o voice.onnx.json https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/lessac/medium/en_US-lessac-medium.onnx.json
+          python -m piper -m voice.onnx -f narration.wav < content/short-001.txt
+      - run: |
+          python - <<'PY'
+          from PIL import Image, ImageDraw, ImageFont
+          import wave
+          with wave.open('narration.wav') as w: duration=w.getnframes()/w.getframerate()
+          scenes=[('LET’S FIND RED!',None),('Can you find red?',None),('A red apple!', 'apple'),('A red flower!', 'flower'),('Great job!',None)]
+          font=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',65)
+          for i,(txt,shape) in enumerate(scenes):
+              im=Image.new('RGB',(720,1280),'#fff4df'); d=ImageDraw.Draw(im)
+              d.rounded_rectangle((40,100,680,300),40,fill='#b82d3c')
+              d.text((360,200),txt,font=font,fill='white',anchor='mm')
+              if shape=='apple':
+                  d.ellipse((200,450,520,780),fill='#dc3545'); d.line((360,460,390,380),fill='#613c25',width=22); d.ellipse((380,370,490,430),fill='#4b9d50')
+              if shape=='flower':
+                  for x,y in [(360,480),(250,570),(470,570),(300,680),(420,680)]: d.ellipse((x-85,y-85,x+85,y+85),fill='#dc3545')
+                  d.ellipse((280,520,440,680),fill='#ffd34e'); d.line((360,680,360,930),fill='#4b9d50',width=24)
+              im.save(f'scene{i}.png')
+          open('scenes.txt','w').write(''.join(f"file scene{i}.png\nduration {duration/5+0.3}\n" for i in range(5))+"file scene4.png\n")
+          PY
+          ffmpeg -y -f concat -safe 0 -i scenes.txt -i narration.wav -vf "fps=25,format=yuv420p" -c:v libx264 -c:a aac -shortest -movflags +faststart short-001.mp4
+          ffprobe -v error -show_entries format=duration -of default=nw=1 short-001.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: red-short-mp4
+          path: short-001.mp4
+          if-no-files-found: error
