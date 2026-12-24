@@ -1,0 +1,142 @@
+[
+  {
+    "id": "short-001-red",
+    "color": "#b82d3c",
+    "scenes": [
+      {
+        "text": "Let’s find red!",
+        "speech": "Let’s find the color red!"
+      },
+      {
+        "text": "Can you find red?",
+        "speech": "Can you find something red?"
+      },
+      {
+        "text": "A red apple!",
+        "speech": "A red apple!",
+        "symbol": "A"
+      },
+      {
+        "text": "A red flower!",
+        "speech": "A red flower!",
+        "symbol": "✿"
+      },
+      {
+        "text": "Great job!",
+        "speech": "Great job! You found red!"
+      }
+    ]
+  },
+  {
+    "id": "short-002-blue",
+    "color": "#2864b7",
+    "scenes": [
+      {
+        "text": "Let’s find blue!",
+        "speech": "Let’s find the color blue!"
+      },
+      {
+        "text": "Can you find blue?",
+        "speech": "Can you find something blue?"
+      },
+      {
+        "text": "A blue ball!",
+        "speech": "A blue ball!",
+        "symbol": "●"
+      },
+      {
+        "text": "A blue balloon!",
+        "speech": "A blue balloon!",
+        "symbol": "●"
+      },
+      {
+        "text": "Great job!",
+        "speech": "Great job! You found blue!"
+      }
+    ]
+  },
+  {
+    "id": "short-003-yellow",
+    "color": "#a77700",
+    "scenes": [
+      {
+        "text": "Let’s find yellow!",
+        "speech": "Let’s find the color yellow!"
+      },
+      {
+        "text": "Can you find yellow?",
+        "speech": "Can you find something yellow?"
+      },
+      {
+        "text": "A yellow sun!",
+        "speech": "A yellow sun!",
+        "symbol": "☀"
+      },
+      {
+        "text": "A yellow banana!",
+        "speech": "A yellow banana!",
+        "symbol": "☾"
+      },
+      {
+        "text": "Great job!",
+        "speech": "Great job! You found yellow!"
+      }
+    ]
+  },
+  {
+    "id": "short-004-green",
+    "color": "#287d48",
+    "scenes": [
+      {
+        "text": "Let’s find green!",
+        "speech": "Let’s find the color green!"
+      },
+      {
+        "text": "Can you find green?",
+        "speech": "Can you find something green?"
+      },
+      {
+        "text": "A green leaf!",
+        "speech": "A green leaf!",
+        "symbol": "✿"
+      },
+      {
+        "text": "A green frog!",
+        "speech": "A green frog!",
+        "symbol": "●"
+      },
+      {
+        "text": "Great job!",
+        "speech": "Great job! You found green!"
+      }
+    ]
+  },
+  {
+    "id": "short-005-purple",
+    "color": "#7950a5",
+    "scenes": [
+      {
+        "text": "Let’s find purple!",
+        "speech": "Let’s find the color purple!"
+      },
+      {
+        "text": "Can you find purple?",
+        "speech": "Can you find something purple?"
+      },
+      {
+        "text": "A purple grape!",
+        "speech": "A purple grape!",
+        "symbol": "●"
+      },
+      {
+        "text": "A purple flower!",
+        "speech": "A purple flower!",
+        "symbol": "✿"
+      },
+      {
+        "text": "Great job!",
+        "speech": "Great job! You found purple!"
+      }
+    ]
+  }
+]
