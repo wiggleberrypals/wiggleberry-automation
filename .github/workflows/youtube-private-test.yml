@@ -1,0 +1,58 @@
+name: Private YouTube upload test
+on:
+  workflow_dispatch:
+    inputs:
+      source_run:
+        description: Successful render workflow run ID
+        required: true
+      artifact:
+        description: Artifact name
+        required: true
+      video:
+        description: MP4 filename inside artifact
+        required: true
+      title:
+        description: Video title
+        required: true
+      description:
+        description: Video description
+        required: true
+permissions:
+  contents: read
+  actions: read
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    environment: youtube-private-test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ inputs.artifact }}
+          path: media
+          run-id: ${{ inputs.source_run }}
+          github-token: ${{ github.token }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install google-api-python-client google-auth
+      - name: Validate filename and create metadata
+        env:
+          VIDEO: ${{ inputs.video }}
+          TITLE: ${{ inputs.title }}
+          DESCRIPTION: ${{ inputs.description }}
+        run: |
+          python - <<'PY'
+          import json, os, pathlib
+          p = pathlib.Path(os.environ["VIDEO"])
+          if p.name != str(p) or p.suffix.lower() != ".mp4":
+              raise ValueError("Use an MP4 basename only")
+          pathlib.Path("metadata.json").write_text(json.dumps({"title":os.environ["TITLE"],"description":os.environ["DESCRIPTION"]}))
+          PY
+      - name: Upload private video
+        env:
+          VIDEO: ${{ inputs.video }}
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+        run: python scripts/youtube_upload.py "media/$VIDEO" --metadata metadata.json
